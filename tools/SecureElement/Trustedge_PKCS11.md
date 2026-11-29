@@ -203,8 +203,8 @@ Initialize a token in the default slot, replacing the placeholders with a test l
 
 ```bash
 softhsm2-util --init-token --slot 0 \
-  --label '<TEST_TOKEN_LABEL>' \
-  --so-pin '<TEST_SO_PIN>' --pin '<TEST_USER_PIN>'
+  --label <TEST_TOKEN_LABEL> \
+  --so-pin <TEST_SO_PIN> --pin <TEST_USER_PIN>
 ```
 
 SoftHSM2 may assign a different slot ID after token initialization, so run `softhsm2-util --show-slots` again and note the initialized token's slot ID.
@@ -240,10 +240,10 @@ smp_pkcs11_getmoduleidstr_bin -modulelibpath "$PKCS11_MODULE"
 Each tool prints one line per slot index. Example output (values differ on every installation):
 
 ```text
-Slot[0] Module Id String: 0e46a6975aeb8065f0c71ec953f02cb105eabac2705a93341ddd284a3d2f5217
-Slot[1] Module Id String: 38113c36d1f8eb3558d5868d285a7ddcba11128374fd2f13537255c351ea8c2f
 Slot[0] description: SoftHSM slot ID 0x64043b77
 Slot[1] description: SoftHSM slot ID 0x1
+Slot[0] Module Id String: 0e46a6975aeb8065f0c71ec953f02cb105eabac2705a93341ddd284a3d2f5217
+Slot[1] Module Id String: 38113c36d1f8eb3558d5868d285a7ddcba11128374fd2f13537255c351ea8c2f
 ```
 
 - `smp_pkcs11_getslotdesc_bin` provides the value for `modulename`: the text after `description: `.
