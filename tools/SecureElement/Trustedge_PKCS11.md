@@ -433,7 +433,7 @@ The commands above work from a user shell. The `trustedge` service runs under sy
 Open the drop-in editor:
 
 ```bash
-sudo systemctl edit trustedge.service
+sudo vim /etc/systemd/system/trustedge.service
 ```
 
 Add the following content:
