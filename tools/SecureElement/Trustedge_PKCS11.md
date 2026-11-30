@@ -10,6 +10,7 @@ In summary, this guide covers:
 - Configuring SoftHSM2 and initializing a token (steps 4 and 5).
 - Configuring the TrustEdge PKCS#11 module and credentials (steps 6 to 9).
 - Generating and verifying RSA and ECC keys (steps 10 and 11).
+- Running TrustEdge as a systemd service with SoftHSM2 (step 12).
 
 SoftHSM2 provides a software PKCS#11 token for development and testing. It does not provide the physical security properties of a hardware HSM. Use only disposable test credentials; do not use production PINs or other production credentials in this setup.
 
@@ -424,6 +425,46 @@ pkcs11-tool --module "$PKCS11_MODULE" \
 ```
 
 Replace the example slot index `0` with the index for the intended token from `--list-slots`. Review the listed object types and labels/IDs to identify the expected RSA and ECC objects. Public-key objects contain public key data; private-key objects represent private keys; certificate objects represent certificates. Listing objects reports metadata and does not require exporting private-key material. Confirm the slot belongs to the intended token by matching the token label from `--list-slots` with the label from `softhsm2-util --show-slots`. Object presence confirms only that objects are listed in that token; it does not by itself prove persistence across restarts, non-exportability, or hardware protection.
+
+## 12. Run TrustEdge as a service with SoftHSM2
+
+The commands above work from a user shell. The `trustedge` service runs under systemd as root and does not inherit variables exported in your shell, so `SOFTHSM2_CONF` must be set in a systemd drop-in. This is required only if you use a nondefault SoftHSM2 configuration file (see step 4).
+
+Open the drop-in editor:
+
+```bash
+sudo systemctl edit trustedge.service
+```
+
+Add the following content:
+
+```ini
+[Service]
+Environment="SOFTHSM2_CONF=/absolute/path/to/softhsm2.conf"
+```
+
+The path must be absolute. systemd does not expand `$HOME` or `~`, and for this service they would refer to root's home rather than your home.
+
+Root must be able to read the `softhsm2.conf` file and read and write the token directory named by its `directories.tokendir`. If you initialized the token as another user, adjust the ownership or permissions of that directory as needed; do not make it world-writable.
+
+Reload systemd and restart the service:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl restart trustedge.service
+```
+
+Verify that the variable reached the service:
+
+```bash
+sudo systemctl show trustedge.service -p Environment
+```
+
+The output should include the configured path:
+
+```text
+Environment=SOFTHSM2_CONF=/absolute/path/to/softhsm2.conf
+```
 
 ## Troubleshooting
 
