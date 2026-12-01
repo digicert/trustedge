@@ -28,7 +28,7 @@ sudo apt install -y opensc softhsm2 libsofthsm2 unzip python3 git build-essentia
 This guide uses two checkouts:
 
 - The **TrustEdge repository** (this repository), which contains `tools/SecureElement`.
-- The **TrustCore checkout**, which is used to build TrustEdge (step 2) and to provision credentials (step 9).
+- The **TrustCore checkout**, which is used to build TrustEdge (step 2).
 
 ```bash
 git clone https://github.com/digicert/trustedge.git "$HOME/trustedge"
@@ -115,7 +115,7 @@ echo "ARCH=${ARCH:-<unset>}"
 
 On a 64-bit kernel with a 32-bit userland, `uname -m` can report `aarch64`. If `getconf LONG_BIT` prints `32`, set `ARCH=arm32`.
 
-Extract both the selected archive and the ZIP inside it into a new directory, then add its `bin` directory to the current shell's `PATH`:
+Extract both the selected archive and the ZIP inside it into a new directory. Then install the two helper tools into `/etc/digicert/bin/` (created if missing) owned by `trustedge:trustedge`, and add that directory to the current shell's `PATH`. The `trustedge` user and group were created in step 2:
 
 ```bash
 : "${ARCH:?Set ARCH first (see above)}"
@@ -123,17 +123,22 @@ TOOLS_DIR="$HOME/trustedge-pkcs11-tools-$ARCH"
 mkdir -p "$TOOLS_DIR"
 unzip "$TRUSTEDGE_REPO/tools/SecureElement/trustedge_pkcs11_tools-$ARCH-26.6.3-801.zip" -d "$TOOLS_DIR"
 unzip "$TOOLS_DIR/trustedge_pkcs11_tools-$ARCH.zip" -d "$TOOLS_DIR"
-export PATH="$TOOLS_DIR/bin:$PATH"
+sudo install -d -o trustedge -g trustedge -m 755 /etc/digicert/bin
+sudo install -o trustedge -g trustedge -m 755 \
+  "$TOOLS_DIR/bin/smp_pkcs11_getslotdesc_bin" \
+  "$TOOLS_DIR/bin/smp_pkcs11_getmoduleidstr_bin" \
+  /etc/digicert/bin/
+export PATH="/etc/digicert/bin:$PATH"
 ```
 
-Use a new or empty destination directory to avoid overwriting existing files. Confirm that both tools are available:
+Use a new or empty extraction directory to avoid overwriting existing files. The `install` commands overwrite existing copies of the two tools in `/etc/digicert/bin/`. Confirm that both tools are available:
 
 ```bash
 command -v smp_pkcs11_getslotdesc_bin
 command -v smp_pkcs11_getmoduleidstr_bin
 ```
 
-Each command prints the full path to the tool, inside `$TOOLS_DIR/bin`. If either command prints nothing, check the extraction directory and `PATH`.
+Each command prints the full path to the tool, inside `/etc/digicert/bin`. If either command prints nothing, check that the files exist in `/etc/digicert/bin/` and that the directory is in `PATH`.
 
 ## 4. Configure SoftHSM2
 
@@ -308,16 +313,16 @@ The configuration fields are:
 
 ## 9. Configure PKCS#11 credentials
 
-TrustCore provides `projects/mocpkcs11_tools/provision/pkcs11_provision_linux.sh` and `projects/mocpkcs11_tools/provision/pkcs11_prov.conf.tmpl`. The script's `DEFAULT_CREDS` template represents entity credentials in the TrustCore credential-file format; the token user PIN is substituted into it before the file is written.
+The TrustEdge repository provides `tools/SecureElement/pkcs11_provision_linux.sh`. The script's `DEFAULT_CREDS` template represents entity credentials in the TrustCore credential-file format; the token user PIN is substituted into it before the file is written.
 
-The following example performs that substitution without putting the PIN in a shell command or printing the decoded credentials. Run it from the root of the TrustCore checkout (`TRUSTCORE_DIR`, see step 1); the example changes to that directory itself. The example uses Python 3 and prompts for the SoftHSM2 **user PIN**, not the SO PIN. It accepts only ASCII letters and digits for this example; choose an appropriate test PIN when initializing the token.
+The following example generates only `/etc/digicert/default_creds.pkcs11`. It performs that substitution without putting the PIN in a shell command or printing the decoded credentials. Run it from any directory; the example changes to the TrustEdge repository (`TRUSTEDGE_REPO`, see step 1) itself. The example uses Python 3 and prompts for the SoftHSM2 **user PIN**, not the SO PIN. It accepts only ASCII letters and digits for this example; choose an appropriate test PIN when initializing the token.
 
 **The install command overwrites an existing `default_creds.pkcs11`.** Back up or choose a different filename if the file is already in use, and update `credfile` to match. Verify that `/etc/digicert` exists and that the runtime account can traverse it and read the module configuration and SoftHSM2 token files.
 
 ```bash
 (
   set -euo pipefail
-  cd "$TRUSTCORE_DIR"
+  cd "$TRUSTEDGE_REPO"
   umask 077
   tmp_creds=$(mktemp)
   trap 'rm -f -- "$tmp_creds"' EXIT
@@ -329,7 +334,7 @@ import re
 import sys
 from pathlib import Path
 
-script = Path("projects/mocpkcs11_tools/provision/pkcs11_provision_linux.sh")
+script = Path("tools/SecureElement/pkcs11_provision_linux.sh")
 match = re.search(rb'^DEFAULT_CREDS="([A-Za-z0-9+/=]+)"$', script.read_bytes(), re.MULTILINE)
 if not match:
     raise SystemExit("DEFAULT_CREDS template not found")
@@ -469,7 +474,7 @@ Environment=SOFTHSM2_CONF=/absolute/path/to/softhsm2.conf
 ## Troubleshooting
 
 - **Library not found:** Check the package's installed files with `dpkg -L libsofthsm2 | grep '/libsofthsm2\.so$'`, then use the resolved path for `PKCS11_MODULE` and `modulelibpath`.
-- **Helper tools not found:** Confirm the appropriate archive was extracted and its `bin` directory is in `PATH` (see step 3).
+- **Helper tools not found:** Confirm the appropriate archive was extracted, both tools were installed to `/etc/digicert/bin/`, and that directory is in `PATH` (see step 3).
 - **`-6000` (`ERR_GENERAL`) from `trustedge`:** Check that `SOFTHSM2_CONF` points to an existing, readable SoftHSM2 configuration and that its `directories.tokendir` is writable by the account running the command (see step 4).
 - **Token or slot not found:** Run `softhsm2-util --show-slots` and `pkcs11-tool --module "$PKCS11_MODULE" --list-slots`; check `SOFTHSM2_CONF` if using a nondefault configuration file.
 - **Wrong module or slot selection:** Confirm `--tap-modnum` matches `modulenum` in `/etc/digicert/pkcs11_smp.conf`. Separately, confirm the intended token is at slot index `0`, which TrustEdge uses by default; do not treat the slot index as the TrustEdge module number or SoftHSM2 slot ID.
