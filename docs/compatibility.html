@@ -450,9 +450,29 @@
     </svg>
     <span style="font-size:20px; font-weight:800; letter-spacing:-0.5px;">DigiCert TrustEdge</span>
   </div>
-  <div class="header-badge">Platform Setup Guide</div>
-  <h1>Cert Lifecycle . MQTT . EST</h1>
-  <p>Your device, any OS, any cloud, fast production . TrustEdge handles the trust - PQC-ready.</p>
+  <div class="header-badge">Device Trust Manager · Quick Start</div>
+  <h1>Automate mTLS Across Your Entire Device Fleet</h1>
+  <p>TrustEdge connects any device to DigiCert Device Trust Manager — issuing, renewing, and revoking X.509 certificates automatically. Any OS. Any platform. Zero manual steps.</p>
+
+  <p style="font-size:12px;opacity:.65;margin:0 0 14px;letter-spacing:.3px;">Trusted by 89% of the Fortune 500 &nbsp;·&nbsp; 90-day free trial available</p>
+
+  <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:28px;align-items:center;">
+    <a href="https://www.digicert.com/device-trust-manager" target="_blank" rel="noopener"
+       style="display:inline-flex;align-items:center;gap:6px;background:white;color:#0040A0;font-size:13px;font-weight:800;padding:9px 20px;border-radius:100px;text-decoration:none;letter-spacing:-.1px;transition:opacity .15s;"
+       onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+      Try Device Trust Manager →
+    </a>
+    <a href="https://www.digicert.com/device-trust-manager#talk" target="_blank" rel="noopener"
+       style="display:inline-flex;align-items:center;gap:6px;background:transparent;color:white;font-size:13px;font-weight:700;padding:9px 20px;border-radius:100px;text-decoration:none;border:1.5px solid rgba(255,255,255,.45);transition:border-color .15s;"
+       onmouseover="this.style.borderColor='rgba(255,255,255,.85)'" onmouseout="this.style.borderColor='rgba(255,255,255,.45)'">
+      Talk to Sales
+    </a>
+    <a href="https://dev.digicert.com/trustedge.html" target="_blank" rel="noopener"
+       style="color:rgba(255,255,255,.65);font-size:12px;font-weight:600;text-decoration:none;transition:color .15s;"
+       onmouseover="this.style.color='white'" onmouseout="this.style.color='rgba(255,255,255,.65)'">
+      Read the docs ↗
+    </a>
+  </div>
 
   <!-- Architecture diagram: Device Trust Manager (north) → TrustEdge devices (south) + Servers (east) -->
   <div class="header-diagram">
@@ -501,11 +521,13 @@
       </g>
       <!-- divider -->
       <line x1="314" y1="18" x2="314" y2="68" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-      <!-- title -->
+      <!-- title — clickable link to DTM docs -->
+      <a href="https://docs.digicert.com/en/device-trust-manager.html" target="_blank" rel="noopener">
       <text x="410" y="34" text-anchor="middle" fill="white"
             font-size="14" font-weight="800"
             font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif"
-            letter-spacing="-0.3">Device Trust Manager</text>
+            letter-spacing="-0.3" style="cursor:pointer;text-decoration:underline;text-underline-offset:2px;">Device Trust Manager</text>
+      </a>
       <text x="410" y="50" text-anchor="middle" fill="rgba(255,255,255,0.62)"
             font-size="10" font-weight="600"
             font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif"
@@ -518,6 +540,17 @@
             font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
         ML-DSA · ML-KEM · ECDSA · RSA
       </text>
+
+      <!-- "Try free →" pill anchored to DTM box bottom-right -->
+      <a href="https://www.digicert.com/device-trust-manager" target="_blank" rel="noopener">
+        <rect x="488" y="80" width="72" height="18" rx="9"
+              fill="#22C55E" stroke="none" style="cursor:pointer;"/>
+        <text x="524" y="92" text-anchor="middle" fill="white"
+              font-size="9" font-weight="800"
+              font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif">
+          Try free →
+        </text>
+      </a>
 
       <!-- ── LEFT box: TrustEdge Device / Client ── -->
       <rect x="24" y="130" width="230" height="76" rx="13"
@@ -748,50 +781,7 @@
 
     <div id="intent-chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;"></div>
 
-    <div class="intent-divider">— or choose directly —</div>
-
     <div class="goal-cards" id="goal-cards">
-
-      <!-- Card 1: DTM Agent — gateway card -->
-      <div class="goal-card dtm-gate" id="goal-dtm" onclick="selectGoal('dtm')">
-        <div class="goal-card-icon">🌐</div>
-        <div class="goal-card-title">Cloud-Managed Device Identity</div>
-        <div class="goal-card-tagline">Realtime Security Posture — Manufacturer-issued Birth certificates, renew on policy, telemetry over mTLS. Full lifecycle.</div>
-        <div class="goal-card-badges">
-          <span class="goal-badge dtm">OTA Updates</span>
-          <span class="goal-badge dtm">mTLS</span>
-          <span class="goal-badge dtm">Zero Touch Provisioning</span>
-          <span class="goal-badge dtm">Policy-driven</span>
-          <span class="goal-badge pqc">FIPS 204 (PQC)</span>
-          <span class="goal-badge" style="background:#FEF3C7;color:#92400E;border-color:#FDE68A;">IEC 62443</span>
-        </div>
-      </div>
-
-      <!-- Card 2: PKI Enrollment -->
-      <div class="goal-card" id="goal-pki" onclick="selectGoal('pki')">
-        <div class="goal-card-icon">📜</div>
-        <div class="goal-card-title">PKI Enrollment via EST / SCEP</div>
-        <div class="goal-card-tagline">Submit a CSR and enroll a signed X.509 cert from any CA using standard protocols.</div>
-        <div class="goal-card-badges">
-          <span class="goal-badge std">RFC 7030 EST</span>
-          <span class="goal-badge std">SCEP</span>
-          <span class="goal-badge std">PKCS#10 CSR</span>
-          <span class="goal-badge std">Any CA</span>
-        </div>
-      </div>
-
-      <!-- Card 3: Local Crypto -->
-      <div class="goal-card" id="goal-local" onclick="selectGoal('local')">
-        <div class="goal-card-icon">🔑</div>
-        <div class="goal-card-title">Crypto CLI · MQTT Client</div>
-        <div class="goal-card-tagline">Generate hardware-bound or software private key, CSRs, and certificates.</div>
-        <div class="goal-card-badges">
-          <span class="goal-badge std">MQTT pub/sub</span>
-          <span class="goal-badge std">ECDSA / RSA</span>
-          <span class="goal-badge pqc">ML-DSA (PQC)</span>
-          <!-- <span class="goal-badge std">Air-gapped</span> -->
-        </div>
-      </div>
 
       <!-- Sub-goal expansion for DTM -->
       <div class="subgoal-area" id="subgoal-area">
@@ -2716,27 +2706,7 @@ function renderSourcesPanel(meta) {
         ${s.blocks_found > 0 ? `✓ ${Number(s.blocks_found)} commands` : '—'}
       </td>
     </tr>`).join('');
-  return `
-    <div style="margin-top:24px;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;">
-      <div style="background:var(--surface2);padding:10px 14px;font-size:12px;font-weight:700;color:var(--text-muted);
-        display:flex;justify-content:space-between;align-items:center;">
-        <span>📚 Sources consulted to generate these commands</span>
-        <span style="font-weight:400;color:var(--text-light);">Generated ${meta.generated_at?.slice(0,10)} · ${meta.model_used}</span>
-      </div>
-      <table style="width:100%;border-collapse:collapse;">
-        <thead>
-          <tr style="background:var(--surface3);">
-            <th style="padding:6px 10px;font-size:11px;text-align:left;color:var(--text-muted);">Documentation Page</th>
-            <th style="padding:6px 10px;font-size:11px;text-align:center;color:var(--text-muted);white-space:nowrap;">Commands Found</th>
-          </tr>
-        </thead>
-        <tbody>${rows}</tbody>
-      </table>
-      ${meta.hallucination_warnings > 0 ? `
-        <div style="padding:8px 14px;background:var(--warn-bg);color:var(--warn);font-size:12px;">
-          ⚠ ${meta.hallucination_warnings} command(s) flagged during generation — review the PR diff before trusting these.
-        </div>` : ''}
-    </div>`;
+  return '';
 }
 
 // Return the command array for a given arch + step, or null (falls back to built-in)
