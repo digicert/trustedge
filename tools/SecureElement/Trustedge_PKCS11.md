@@ -366,7 +366,7 @@ Base64 is encoding, not encryption. Do not put a real PIN in shell history, enab
 
 ## 10. Generate RSA and ECC keys
 
-The TrustEdge service runs as a daemon, and an interactive `trustedge` command run by a user can conflict with it. Stop the service before running the commands below. This guide runs TrustEdge interactively, so it does not start the service again.
+The TrustEdge service runs as a daemon, and an interactive `trustedge` command run by a user can conflict with it. Stop the service before running the commands below. This guide runs TrustEdge interactively for steps 10 and 11, and restarts the service in step 12.
 
 ```bash
 sudo systemctl stop trustedge.service
@@ -435,7 +435,7 @@ Replace the example slot index `0` with the index for the intended token from `-
 
 The commands above work from a user shell. The `trustedge` service runs under systemd as root and does not inherit variables exported in your shell, so `SOFTHSM2_CONF` must be set in a systemd drop-in. This is required only if you use a nondefault SoftHSM2 configuration file (see step 4).
 
-Open the drop-in editor:
+Open /etc/systemd/system/trustedge.service file in editor:
 
 ```bash
 sudo vim /etc/systemd/system/trustedge.service

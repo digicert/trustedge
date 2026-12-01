@@ -347,7 +347,7 @@ if [ ! -f "${SEC_CONF_DIR}/${PKCS11_SMP_CONF_FILE}" ]; then
 
     cmd="> ${SEC_CONF_DIR}/${PKCS11_SMP_CONF_FILE}"
     execute_cmd "${cmd}"
-    cmd="echo \"providerType=13\" >> ${SEC_CONF_DIR}/${PKCS11_SMP_CONF_FILE}"
+    cmd="echo \"providertype=13\" >> ${SEC_CONF_DIR}/${PKCS11_SMP_CONF_FILE}"
     execute_cmd "${cmd}"
     cmd="echo \"[module]\" >> ${SEC_CONF_DIR}/${PKCS11_SMP_CONF_FILE}"
     execute_cmd "${cmd}"
