@@ -392,7 +392,7 @@ fi
 
 cmd="chown trustedge:trustedge ${SEC_CONF_DIR}/${CRED_FILE} ${SEC_CONF_DIR}/${PKCS11_SMP_CONF_FILE}"
 execute_cmd "${cmd}"
-cmd="chmod g+rw ${SEC_CONF_DIR}/${CRED_FILE} ${SEC_CONF_DIR}/${PKCS11_SMP_CONF_FILE}"
+cmd="chmod 640 ${SEC_CONF_DIR}/${CRED_FILE} ${SEC_CONF_DIR}/${PKCS11_SMP_CONF_FILE}"
 execute_cmd "${cmd}"
 
 # Store environment variables
